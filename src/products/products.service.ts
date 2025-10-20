@@ -2,12 +2,22 @@ import { Injectable } from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { SlugAlreadyExistsError } from '../products/errors';
 
 @Injectable()
 export class ProductsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(createProductDto: CreateProductDto) {
+  async create(createProductDto: CreateProductDto) {
+    
+    const PRODUCT = await this.prisma.product.findFirst({
+      where: { slug: createProductDto.slug },
+    })
+
+    if (PRODUCT) {
+      throw new SlugAlreadyExistsError(createProductDto.slug);
+    }
+
     return this.prisma.product.create({
       data: createProductDto,
     });
