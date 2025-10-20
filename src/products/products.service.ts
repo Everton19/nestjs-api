@@ -24,10 +24,15 @@ export class ProductsService {
   }
 
   update(id: string, updateProductDto: UpdateProductDto) {
-    return `This action updates a #${id} product`;
+    return this.prisma.product.update({
+      where: { id },
+      data: updateProductDto,
+    });
   }
 
   remove(id: string) {
-    return `This action removes a #${id} product`;
+    return this.prisma.product.delete({
+      where: { id },
+    });
   }
 }
